@@ -41,6 +41,8 @@ npm run hp       # sama, tapi bisa dibuka dari HP di Wi-Fi yang sama
 npm run build    # hasil siap unggah di folder dist
 ```
 
+Setiap push ke branch `main` otomatis memperbarui situsnya lewat Vercel.
+
 ## Mengubah permainan
 
 | Yang ingin diubah | Berkas |
