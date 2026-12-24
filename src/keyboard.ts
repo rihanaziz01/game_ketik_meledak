@@ -45,6 +45,8 @@ export class Keyboard {
   private tombol = new Map<string, Tombol & { tanda: THREE.Mesh }>()
   private spasi: ReturnType<typeof label>
   private petunjuk = ''
+  private khususLaptop: THREE.Object3D[] = []
+  private alas: THREE.Mesh
 
   constructor() {
     const geo = geoTombol(0.79, 0.79)
@@ -68,11 +70,40 @@ export class Keyboard {
     const alas = new THREE.Mesh(new RoundedBoxGeometry(10.1, 0.3, 5.2, 3, 0.1), new THREE.MeshStandardMaterial({ color: 0x454142, roughness: 0.7 }))
     alas.position.set(0, -0.2, 2.02)
     alas.receiveShadow = spasi.receiveShadow = true
+    this.alas = alas
+    this.khususLaptop.push(spasi)
     this.badan.add(alas, spasi)
     this.spasi = label('', 2)
     this.spasi.mesh.position.set(0, 0.178, spasi.position.z)
     this.tulisan.add(this.spasi.mesh)
+    this.khususLaptop.push(this.spasi.mesh)
   }
+
+  /** Susunan HP: hanya huruf, tanpa spasi dan tanda baca. */
+  susunHp() {
+    for (const o of this.khususLaptop) o.visible = false
+    for (const [ch, t] of this.tombol) if (!/[A-Z]/.test(ch)) t.grup.visible = t.tanda.visible = false
+    // Tanpa ↑ dan tanda baca, Z sampai M digeser ke tengah.
+    for (const ch of 'ZXCVBNM') {
+      const t = this.tombol.get(ch)!
+      t.grup.position.x += JEDA
+      t.tanda.position.x += JEDA
+    }
+    this.alas.scale.set(0.9, 1, 0.56)
+    this.alas.position.z = JEDA
+  }
+  /** `tinggi` = perbandingan panjang tombol terhadap lebarnya. */
+  pasang(posisi: THREE.Vector3, miring: number, skala: number, tinggi: number) {
+    // Titik putar di baris tengah.
+    const tengah = new THREE.Vector3(0, 0, -JEDA * skala * tinggi).applyAxisAngle(new THREE.Vector3(1, 0, 0), miring)
+    for (const g of [this.badan, this.tulisan]) {
+      g.position.copy(posisi).add(tengah)
+      g.rotation.x = miring
+      g.scale.set(skala, skala, skala * tinggi)
+    }
+    for (const t of this.tombol.values()) t.tanda.scale.y = 1 / tinggi
+  }
+  huruf() { return [...this.tombol.keys()].filter(ch => /[A-Z]/.test(ch)) }
 
   posisi(ch: string, keluar = new THREE.Vector3()) {
     return this.tombol.get(ch)!.tanda.getWorldPosition(keluar)

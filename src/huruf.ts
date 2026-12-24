@@ -2,12 +2,13 @@ import * as THREE from 'three'
 import { Font, type FontData } from 'three/examples/jsm/loaders/FontLoader.js'
 import * as pc from 'polygon-clipping'
 import dataFont from './font.json'
+import { SENTUH } from './perangkat'
 
 const font = new Font(dataFont as unknown as FontData)
 export const TINGGI = 2.3
 export const TEBAL = 0.75
 const UKURAN = TINGGI / 0.686 // tinggi kapital Archivo Black kira-kira 0,686 em
-const JUMLAH_X = 3, JUMLAH_Y = 4
+const JUMLAH_X = SENTUH ? 2 : 3, JUMLAH_Y = 4 // HP: pecahan lebih sedikit
 
 export interface PolaPecahan { geo: THREE.BufferGeometry; pusat: THREE.Vector3; jari: number }
 export interface PolaHuruf { utuh: THREE.BufferGeometry; pecahan: PolaPecahan[]; lebar: number }

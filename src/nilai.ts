@@ -1,3 +1,5 @@
+import { SYARAT } from './setelan'
+
 // Hitungan skor dan hasil, terpisah dari tampilan.
 export const nilaiHuruf = (combo: number) => 10 + combo
 export const nilaiKata = (panjang: number, combo: number) => 25 * panjang + 2 * combo
@@ -38,8 +40,8 @@ export class Catatan {
   // Dibulatkan ke bawah supaya 100% hanya untuk yang benar-benar tanpa salah.
   get akurasi() { return Math.floor((this.benar / Math.max(1, this.benar + this.salah)) * 100) }
   get bintang() {
-    if (this.akurasi >= 95 && this.kpm >= 45) return 3
-    if (this.akurasi >= 88 && this.kpm >= 25) return 2
+    if (this.akurasi >= SYARAT.tiga.akurasi && this.kpm >= SYARAT.tiga.kpm) return 3
+    if (this.akurasi >= SYARAT.dua.akurasi && this.kpm >= SYARAT.dua.kpm) return 2
     return 1
   }
   get hurufLemah() { return [...this.meleset].sort((a, b) => b[1] - a[1]).slice(0, 3).map(a => a[0]) }

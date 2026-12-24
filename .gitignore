@@ -3,3 +3,6 @@ dist
 
 # video referensi, bukan bagian dari game
 *.mp4
+
+.vercel
+.env*

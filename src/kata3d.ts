@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import { ambilHuruf, bahanPecah, bahanPetir, bahanPutih, bahanUtuh, type PolaPecahan } from './huruf'
 import { RASA } from './setelan'
 
-const LEBAR_MAKS = 8.6
+/** Lebar kata terpanjang yang muat di layar; diatur ulang saat ukuran layar berubah. */
+export const tata = { lebarMaks: 8.6 }
 const JARAK = 0.13
 const acak = (a: number, b: number) => a + Math.random() * (b - a)
 
@@ -16,7 +17,8 @@ interface Huruf {
 
 export class Kata3D {
   readonly grup = new THREE.Group()
-  readonly skala: number
+  skala = 1
+  private total: number
   private huruf: Huruf[] = []
   private vy = -9
   private gepeng = 0
@@ -27,8 +29,8 @@ export class Kata3D {
   constructor(readonly teks: string, tinggiAwal: number, private lamaLuncur = 0, readonly petir = false) {
     const pola = [...teks].map(ambilHuruf)
     const total = pola.reduce((t, p) => t + p.lebar, 0) + JARAK * (teks.length - 1)
-    this.skala = Math.min(1, LEBAR_MAKS / total)
-    this.grup.scale.setScalar(this.skala)
+    this.total = total
+    this.aturSkala()
     this.grup.position.y = tinggiAwal
     if (lamaLuncur) this.letakkan()
     let x = -total / 2
@@ -49,6 +51,10 @@ export class Kata3D {
   private letakkan() {
     const k = THREE.MathUtils.clamp(this.dekat, 0, 1)
     this.grup.position.set(0, 0.8 * (1 - k), -11 + 12 * k)
+  }
+  aturSkala() {
+    this.skala = Math.min(1, tata.lebarMaks / this.total)
+    this.grup.scale.setScalar(this.skala)
   }
   tunda(detik: number) { this.dekat = -detik / this.lamaLuncur }
   dorong(n: number) { if (this.dekat > 0) this.dekat = Math.max(0, this.dekat - n) }

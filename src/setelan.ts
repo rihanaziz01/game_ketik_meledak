@@ -1,3 +1,5 @@
+import { SENTUH } from './perangkat'
+
 // Semua angka yang menentukan "rasa" pukulan ada di sini.
 export const RASA = {
   waktuPeluru: 0.055,     // detik, huruf terbang dari tombol ke kata
@@ -25,9 +27,12 @@ export const BERTAHAN = {
   petirLama: 5,                                     // detik
   petirLaju: 0.5,                                   // 0.5 = setengah kecepatan
 }
+// Mengetik di layar sentuh lebih pelan, jadi waktunya lebih longgar dan syaratnya lebih ringan.
+const LONGGAR = SENTUH ? 1.35 : 1
+export const SYARAT = { tiga: { akurasi: 95, kpm: SENTUH ? 30 : 45 }, dua: { akurasi: 88, kpm: SENTUH ? 16 : 25 } }
 export function lamaKata(panjang: number, ke: number) {
   const b = BERTAHAN
-  return panjang * Math.max(b.perHurufMin, b.perHuruf * b.susut ** ke) + Math.max(b.ruangMin, b.ruang * b.susutRuang ** ke)
+  return LONGGAR * panjang * Math.max(b.perHurufMin, b.perHuruf * b.susut ** ke) + LONGGAR * Math.max(b.ruangMin, b.ruang * b.susutRuang ** ke)
 }
 // Combo yang memicu perayaan besar.
 export const PUNCAK: [number, string][] = [[10, 'MEMBARA!'], [25, 'MENGGILA!'], [50, 'MELEDAK!'], [100, 'MUSTAHIL!']]
