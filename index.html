@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ketik Meledak</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f04e0a'/><path d='M8 7h5v7l6-7h6l-7 8 8 10h-6l-5-7-2 2v5H8z' fill='%23fff'/></svg>">
+</head>
+<body>
+  <canvas id="layar"></canvas>
+  <div id="hud">
+    <div id="kiri"><b id="nomor-level">01</b><span><i id="nama-level"></i><i id="hitung">0/20</i></span><div id="kemajuan"></div></div>
+    <div id="antrean" aria-hidden="true"><span id="kata2"></span><span id="kata1"></span></div>
+    <div id="kanan"><span id="combo">x0</span><b id="skor">00000</b></div>
+    <p id="petunjuk">Ketik kata di layar</p>
+    <div id="teks" aria-hidden="true"></div>
+    <div id="baca" aria-live="polite"></div>
+    <section id="hasil" aria-labelledby="judul-hasil" hidden>
+      <h1 id="judul-hasil">SELESAI</h1>
+      <div class="angka"><b id="h-kpm"></b><span>kata per menit</span></div>
+      <div class="angka"><b id="h-akurasi"></b><span>akurasi</span></div>
+      <div class="rincian">
+        <div id="h-bintang" role="img"></div>
+        <p id="h-saran"></p>
+        <p id="h-skor"></p>
+      </div>
+      <div class="tombol">
+        <button id="lanjut-level" class="aksi" type="button">ENTER: <span id="teks-lanjut"></span></button>
+        <button id="ulang" class="aksi kedua" type="button">BACKSPACE: ULANGI</button>
+        <button id="hasil-menu" class="aksi kedua" type="button">ESC: MENU</button>
+      </div>
+    </section>
+    <section id="menu" aria-labelledby="judul">
+      <h1 id="judul">KETIK MELEDAK</h1>
+      <div id="daftar"></div>
+      <p>Tombol 1-6 atau panah, lalu Enter. Saat bermain, Esc untuk jeda.</p>
+    </section>
+    <section id="jeda" aria-labelledby="judul-jeda" hidden>
+      <h2 id="judul-jeda">JEDA</h2>
+      <div class="tombol">
+        <button id="teruskan" class="aksi" type="button">ENTER: LANJUT</button>
+        <button id="jeda-ulang" class="aksi kedua" type="button">BACKSPACE: ULANGI</button>
+        <button id="jeda-menu" class="aksi kedua" type="button">ESC: MENU</button>
+      </div>
+    </section>
+    <div id="setelan">
+      <label id="label-volume">VOLUME <input id="volume" type="range" min="0" max="100" step="5"></label>
+      <button id="suara" type="button"></button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

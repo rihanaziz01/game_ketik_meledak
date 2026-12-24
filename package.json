@@ -1,0 +1,22 @@
+{
+  "name": "ketik-meledak",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/archivo-black": "^5.3.1",
+    "polygon-clipping": "^0.15.7",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "opentype.js": "^2.0.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

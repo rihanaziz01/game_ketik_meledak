@@ -1,0 +1,93 @@
+* { box-sizing: border-box; margin: 0 }
+html, body { height: 100%; overflow: hidden; background: #e9e1d5; color: #171514; font-family: 'Archivo Black', sans-serif }
+#layar { position: fixed; inset: 0; width: 100%; height: 100%; display: block }
+#hud { position: fixed; inset: 0; pointer-events: none }
+#antrean { position: absolute; top: 3.2vh; left: 50%; translate: -50% 0; display: grid; justify-items: center; line-height: 1.15; padding: 0 5vw .8vh; border-bottom: 1px solid #17151433 }
+#kata2 { font-size: 2vh; opacity: .6 }
+#kata1 { font-size: 3.2vh }
+#setelan { position: absolute; top: 9.5vh; right: 3vh; display: flex; align-items: center; gap: 2vh; font-size: 12px; pointer-events: auto; transition: color .25s }
+#suara { font: inherit; color: inherit; background: none; border: 0; padding: 8px 0; cursor: pointer }
+#label-volume { display: none; align-items: center; gap: 1vh }
+#volume { width: 110px; accent-color: #d94400; cursor: pointer }
+body:is(.menu, .hasil, .jeda) #label-volume { display: flex }
+body:is(.menu, .hasil) #setelan { top: 2vh }
+#suara:hover { color: #c93a00 }
+#suara:focus-visible { outline: 2px solid #c93a00 }
+#petunjuk { position: absolute; top: 15vh; left: 50%; translate: -50% 0; font-size: 2.2vh; color: #b83500; transition: opacity .3s }
+#petunjuk.hilang { opacity: 0 }
+#baca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#antrean, #kiri, #kanan { transition: color .25s }
+#kiri { position: absolute; top: 3vh; left: 3vh; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: .8vh 1.4vh; font-size: 1.7vh }
+#kiri > b { font-size: 4.2vh; line-height: 1; font-weight: 400 }
+#kiri i { font-style: normal }
+#nama-level { margin-right: 1.2vh }
+#kemajuan { grid-column: 1 / -1; display: flex; gap: 3px }
+#kemajuan i { width: 1.1vh; height: 1.1vh; border: 1px solid currentColor }
+#kemajuan i.isi { background: #f04e0a; border-color: #f04e0a }
+#kanan { position: absolute; top: 3vh; right: 3vh; display: flex; align-items: baseline; gap: 1.6vh; font-variant-numeric: tabular-nums }
+#skor { font-size: 5vh; line-height: 1; font-weight: 400 }
+#combo { font-size: 2.6vh }
+#combo.naik { animation: naik .14s ease-out }
+@keyframes naik { from { transform: scale(1.5) } }
+body.gelap :is(#antrean, #kiri, #kanan, #setelan), body.dampak :is(#antrean, #kiri, #kanan, #setelan) { color: #fff; border-color: #fff6 }
+body.gelap #suara:hover { color: #ffb08a }
+body.dampak #kemajuan i.isi { background: #fff; border-color: #fff }
+.poin { position: absolute; font-size: 3.6vh; color: #ff5a14; -webkit-text-stroke: .7vh #171514; paint-order: stroke fill; animation: poin .6s ease-out forwards }
+.poin.besar { font-size: 5.2vh; animation-duration: .9s }
+@keyframes poin {
+  0% { transform: translate(-50%, 0) scale(.5) }
+  20% { transform: translate(-50%, -2vh) scale(1.15) }
+  70% { opacity: 1 }
+  100% { transform: translate(-50%, -7vh); opacity: 0 }
+}
+#hasil { position: absolute; top: 9vh; left: 7vw; right: 7vw; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 3vh 4vw; border-top: 2px solid; padding-top: 3vh; animation: masuk .3s ease-out }
+#hasil[hidden] { display: none }
+#hasil h1 { grid-column: 1 / -1; font-size: 4.4vh; font-weight: 400; line-height: 1 }
+.angka b { display: block; font-size: min(17vh, 9.5vw); line-height: .95; font-weight: 400; letter-spacing: -.03em; font-variant-numeric: tabular-nums }
+.angka span { font-size: 2vh }
+.rincian { display: grid; gap: 1.6vh; align-content: start; font-size: 2vh; line-height: 1.35 }
+#h-bintang { font-size: 5.4vh; line-height: 1; color: #17151430 }
+#h-bintang i { font-style: normal; display: inline-block }
+#h-bintang i.isi { color: #e04400; animation: cap .3s cubic-bezier(.2, 1.6, .4, 1) backwards }
+@keyframes cap { from { transform: scale(2.6); opacity: 0 } }
+@keyframes masuk { from { transform: translateY(-2vh); opacity: 0 } }
+.tombol { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1.6vh }
+.aksi { pointer-events: auto; font: inherit; font-size: 2vh; color: #fff; background: #171514; border: 2px solid #171514; padding: 1.4vh 2.2vh; cursor: pointer }
+.aksi.kedua { color: #171514; background: none }
+.aksi:hover, .aksi:focus { color: #fff; background: #b83500; border-color: #b83500; outline: none }
+#menu, #jeda { position: absolute; animation: masuk .25s ease-out }
+#menu { top: 9vh; left: 7vw; right: 7vw }
+#menu[hidden], #jeda[hidden] { display: none }
+#menu h1 { font-size: min(11vh, 8.4vw); font-weight: 400; line-height: 1; letter-spacing: -.03em; margin-bottom: 3vh }
+#menu p { margin-top: 2vh; font-size: 1.8vh }
+#daftar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vh }
+.level { pointer-events: auto; font: inherit; color: #171514; background: #fbf7f0; border: 2px solid #171514; padding: 1.5vh 1.8vh; display: grid; grid-template-columns: auto 1fr auto; column-gap: 1.6vh; align-items: center; text-align: left; cursor: pointer }
+.level b { grid-row: span 2; font-size: 5vh; font-weight: 400; line-height: 1 }
+.level span { font-size: 2.3vh }
+.level small { font-size: 1.6vh; grid-column: 2 / -1; display: flex; justify-content: space-between; gap: 1vh }
+.level i { font-style: normal; font-size: 2.2vh; color: #17151435 }
+.level i em { font-style: normal; color: #d94400 }
+.level:not(:disabled):is(:hover, :focus) { background: #171514; color: #fff; outline: none }
+.level:not(:disabled):is(:hover, :focus) i { color: #ffffff45 }
+.level:not(:disabled):is(:hover, :focus) em { color: #ff7a3d }
+.level:disabled { cursor: not-allowed; background: none; border-style: dashed; color: #171514a8 }
+#jeda { top: 24vh; left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 3vh; background: #fbf7f0; color: #171514; border: 2px solid #171514; padding: 4vh 5vh }
+#jeda h2 { font-size: 8vh; font-weight: 400; line-height: 1 }
+.combo-besar { position: absolute; top: 22%; left: 76%; display: grid; justify-items: center; line-height: .95; color: #fff; paint-order: stroke fill; animation: combo-besar .85s cubic-bezier(.2, 1.6, .4, 1) forwards }
+.combo-besar b { font-size: 16vh; font-weight: 400; letter-spacing: -.04em; color: #f04e0a; paint-order: stroke fill; -webkit-text-stroke: 2vh #fff; filter: drop-shadow(0 0 0 #171514) drop-shadow(.5vh .5vh 0 #171514) drop-shadow(-.4vh -.4vh 0 #171514) }
+.combo-besar span { font-size: 5vh; font-style: italic; -webkit-text-stroke: 1.1vh #171514; paint-order: stroke fill; margin-top: -2vh; position: relative }
+@keyframes combo-besar {
+  0% { transform: translate(-50%, -50%) rotate(-6deg) scale(.2) }
+  22% { transform: translate(-50%, -50%) rotate(-6deg) scale(1.08) }
+  65% { transform: translate(-50%, -50%) rotate(-6deg) scale(1); opacity: 1 }
+  100% { transform: translate(-50%, -75%) rotate(-6deg) scale(1); opacity: 0 }
+}
+body:is(.menu, .hasil) :is(#antrean, #kiri, #kanan, #petunjuk) { visibility: hidden }
+@media (prefers-reduced-motion: reduce) { #hasil, #h-bintang i.isi, #combo.naik, #menu, #jeda { animation: none } }
+.seru { position: absolute; font-size: 7.5vh; font-style: italic; color: #fff; -webkit-text-stroke: 1.1vh #171514; paint-order: stroke fill; animation: seru .75s cubic-bezier(.2, 1.6, .4, 1) forwards }
+@keyframes seru {
+  0% { transform: translate(-50%, -50%) rotate(var(--r)) scale(.2) }
+  25% { transform: translate(-50%, -50%) rotate(var(--r)) scale(1.1) }
+  75% { transform: translate(-50%, -50%) rotate(var(--r)) scale(1); opacity: 1 }
+  100% { transform: translate(-50%, -60%) rotate(var(--r)) scale(1); opacity: 0 }
+}
