@@ -12,6 +12,19 @@ export const RASA = {
   comboPuncak: 50,        // combo saat latar mencapai paling gelap
   daurPecahan: 1.5,       // detik sebelum pecahan menyusut hilang
 }
+// Mode Bertahan: berapa lama satu kata butuh untuk sampai ke keyboard.
+export const BERTAHAN = {
+  nyawa: 3,
+  perHuruf: 0.75, perHurufMin: 0.09, susut: 0.96,   // detik per huruf, menyusut tiap kata
+  ruang: 1.3, ruangMin: 0.45, susutRuang: 0.95,     // detik tambahan untuk membaca kata
+  dorong: 0.015,                                    // huruf benar mendorong kata mundur sedikit
+  tombolRusak: 3,
+  bintang: [10, 20, 35],                            // jumlah kata hancur
+}
+export function lamaKata(panjang: number, ke: number) {
+  const b = BERTAHAN
+  return panjang * Math.max(b.perHurufMin, b.perHuruf * b.susut ** ke) + Math.max(b.ruangMin, b.ruang * b.susutRuang ** ke)
+}
 // Combo yang memicu perayaan besar.
 export const PUNCAK: [number, string][] = [[10, 'MEMBARA!'], [25, 'MENGGILA!'], [50, 'MELEDAK!'], [100, 'MUSTAHIL!']]
 export const WARNA = { oranye: 0xf04e0a, merah: 0xc81e1e, hitam: 0x141212, putih: 0xffffff }

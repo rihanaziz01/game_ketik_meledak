@@ -8,8 +8,9 @@
 </head>
 <body>
   <canvas id="layar"></canvas>
+  <div id="bahaya"></div>
   <div id="hud">
-    <div id="kiri"><b id="nomor-level">01</b><span><i id="nama-level"></i><i id="hitung">0/20</i></span><div id="kemajuan"></div></div>
+    <div id="kiri"><b id="nomor-level">01</b><span><i id="nama-level"></i><i id="hitung">0/20</i></span><div id="kemajuan"></div><div id="nyawa" role="img"></div></div>
     <div id="antrean" aria-hidden="true"><span id="kata2"></span><span id="kata1"></span></div>
     <div id="kanan"><span id="combo">x0</span><b id="skor">00000</b></div>
     <p id="petunjuk">Ketik kata di layar</p>
@@ -17,7 +18,7 @@
     <div id="baca" aria-live="polite"></div>
     <section id="hasil" aria-labelledby="judul-hasil" hidden>
       <h1 id="judul-hasil">SELESAI</h1>
-      <div class="angka"><b id="h-kpm"></b><span>kata per menit</span></div>
+      <div class="angka"><b id="h-kpm"></b><span id="h-label">kata per menit</span></div>
       <div class="angka"><b id="h-akurasi"></b><span>akurasi</span></div>
       <div class="rincian">
         <div id="h-bintang" role="img"></div>
@@ -33,7 +34,7 @@
     <section id="menu" aria-labelledby="judul">
       <h1 id="judul">KETIK MELEDAK</h1>
       <div id="daftar"></div>
-      <p>Tombol 1-6 atau panah, lalu Enter. F untuk layar penuh. Saat bermain, Esc untuk jeda.</p>
+      <p>Tombol 1-7 atau panah, lalu Enter. F untuk layar penuh. Saat bermain, Esc untuk jeda.</p>
     </section>
     <section id="jeda" aria-labelledby="judul-jeda" hidden>
       <h2 id="judul-jeda">JEDA</h2>

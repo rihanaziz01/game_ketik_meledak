@@ -22,6 +22,16 @@ body:is(.menu, .hasil) #setelan { top: 2vh }
 #kiri i { font-style: normal }
 #nama-level { margin-right: 1.2vh }
 #kemajuan { grid-column: 1 / -1; display: flex; gap: 3px }
+#nyawa { grid-column: 1 / -1; font-size: 3.4vh; line-height: 1; letter-spacing: .08em; color: #e02a1c }
+#nyawa i { color: #17151440 }
+body.gelap #nyawa i { color: #ffffff50 }
+body.dampak #nyawa { color: #fff }
+#nyawa, body.bertahan #kemajuan, body.bertahan #nomor-level { display: none }
+body.bertahan #nyawa { display: block }
+body.bertahan #petunjuk { top: 50vh }
+#bahaya { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 22vh 4vh #e01208 }
+.level.lebar { grid-column: 1 / -1; background: #f04e0a; color: #171514 }
+.level.lebar i em { color: #fff }
 #kemajuan i { width: 1.1vh; height: 1.1vh; border: 1px solid currentColor }
 #kemajuan i.isi { background: #f04e0a; border-color: #f04e0a }
 #kanan { position: absolute; top: 3vh; right: 3vh; display: flex; align-items: baseline; gap: 1.6vh; font-variant-numeric: tabular-nums }

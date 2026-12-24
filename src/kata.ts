@@ -31,3 +31,12 @@ export function susunLevel(level: Level) {
   }
   return a.slice(0, JUMLAH_KATA).sort((x, y) => x.length - y.length)
 }
+
+const SEMUA = [...new Set(LEVEL.flatMap(l => l.kata))]
+/** Kata berikutnya untuk Mode Bertahan: makin jauh makin panjang, 12 kata terakhir tidak diulang. */
+export function kataBertahan(ke: number, sebelumnya: string[]) {
+  const maks = Math.min(9, 4 + Math.floor(ke / 6)), min = Math.min(6, 3 + Math.floor(ke / 12))
+  const baru = sebelumnya.slice(-12)
+  const calon = SEMUA.filter(k => k.length >= min && k.length <= maks && !baru.includes(k))
+  return calon[Math.floor(Math.random() * calon.length)]
+}

@@ -86,4 +86,10 @@ export function bunyiCombo(tingkat: number) {
   ;[0, 4, 7, 12].forEach((n, i) => nada('sawtooth', dasar * 2 ** (n / 12), dasar * 2 ** (n / 12), 0.22, 0.13, i * 0.045))
   desis('bandpass', 500, 6000, 0.35, 0.5)
 }
+export function bunyiBahaya() { nada('sine', 95, 55, 0.16, 0.9) }
+export function bunyiJebol() {
+  nada('sawtooth', 220, 30, 0.7, 0.6)
+  nada('sine', 90, 24, 0.8, 1.2)
+  desis('lowpass', 3000, 90, 0.7, 1.2)
+}
 export function bunyiPilih() { nada('square', 440, 440, 0.05, 0.08) }

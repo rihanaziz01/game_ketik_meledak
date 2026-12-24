@@ -47,11 +47,11 @@ export class Catatan {
 
 export interface Rekor { skor: number; bintang: number }
 const KUNCI = 'ketik-meledak.level'
-export function bacaRekor(): Record<number, Rekor | undefined> {
+export function bacaRekor(): Record<string, Rekor | undefined> {
   try { return JSON.parse(localStorage.getItem(KUNCI) ?? '{}') ?? {} } catch { return {} }
 }
 /** Skor dan bintang terbaik disimpan terpisah; mengembalikan true kalau skornya rekor baru. */
-export function simpanRekor(level: number, skor: number, bintang: number) {
+export function simpanRekor(level: string | number, skor: number, bintang: number) {
   const semua = bacaRekor(), lama = semua[level]
   semua[level] = { skor: Math.max(skor, lama?.skor ?? 0), bintang: Math.max(bintang, lama?.bintang ?? 0) }
   try { localStorage.setItem(KUNCI, JSON.stringify(semua)) } catch { /* penyimpanan diblokir: main tetap jalan */ }

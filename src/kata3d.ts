@@ -21,13 +21,16 @@ export class Kata3D {
   private vy = -9
   private gepeng = 0
   mendarat = false
+  /** Mode Bertahan: 0 = baru muncul di kejauhan, 1 = menghantam keyboard. Negatif = masih diam. */
+  dekat = 0
 
-  constructor(readonly teks: string, tinggiAwal: number) {
+  constructor(readonly teks: string, tinggiAwal: number, private lamaLuncur = 0) {
     const pola = [...teks].map(ambilHuruf)
     const total = pola.reduce((t, p) => t + p.lebar, 0) + JARAK * (teks.length - 1)
     this.skala = Math.min(1, LEBAR_MAKS / total)
     this.grup.scale.setScalar(this.skala)
     this.grup.position.y = tinggiAwal
+    if (lamaLuncur) this.letakkan()
     let x = -total / 2
     for (const p of pola) {
       const grup = new THREE.Group()
@@ -40,6 +43,13 @@ export class Kata3D {
       this.huruf.push({ grup, utuh, pola: p.pecahan, pecahan: [], kilat: 0, sentak: 0, miring: 0 })
     }
   }
+
+  private letakkan() {
+    const k = THREE.MathUtils.clamp(this.dekat, 0, 1)
+    this.grup.position.set(0, 0.8 * (1 - k), -11 + 12 * k)
+  }
+  tunda(detik: number) { this.dekat = -detik / this.lamaLuncur }
+  dorong(n: number) { if (this.dekat > 0) this.dekat = Math.max(0, this.dekat - n) }
 
   posisiHuruf(i: number, keluar = new THREE.Vector3()) {
     return keluar.set(this.huruf[i].grup.position.x, 1.15, 0).multiplyScalar(this.skala).add(this.grup.position)
@@ -68,12 +78,14 @@ export class Kata3D {
     return lepas.map(m => this.lepas(m, h, new THREE.Vector3(acak(-5, 5), acak(3, 8), acak(-1, 3))))
   }
 
+  /** Termasuk huruf yang belum diketik, yang dibelah dulu. */
   ledakkan(): Serpih[] {
-    return this.huruf.flatMap(h => {
+    const lepas = this.huruf.flatMap((_, i) => this.retakkan(i))
+    return lepas.concat(this.huruf.flatMap(h => {
       const arah = h.grup.position.x * this.skala
       return h.pecahan.map(m => this.lepas(m, h, new THREE.Vector3(
         arah * acak(0.7, 2.2) + m.position.x * 3 + acak(-2, 2), acak(1, 9), acak(-4, 3.5))))
-    })
+    }))
   }
 
   private lepas(mesh: THREE.Mesh, h: Huruf, v: THREE.Vector3): Serpih {
@@ -86,10 +98,14 @@ export class Kata3D {
     return { mesh, v, putar: new THREE.Vector3(acak(-9, 9), acak(-9, 9), acak(-9, 9)), umur: 0, skala, lantai: acak(0.1, 0.2) }
   }
 
-  /** Mengembalikan true tepat saat kata menyentuh lantai. */
+  /** Mengembalikan true tepat saat kata menyentuh lantai (atau keyboard di Mode Bertahan). */
   perbarui(dt: number): boolean {
     let baru = false
-    if (!this.mendarat) {
+    if (this.lamaLuncur && !this.mendarat) {
+      this.dekat += dt / this.lamaLuncur
+      this.letakkan()
+      if (this.dekat >= 1) this.mendarat = baru = true
+    } else if (!this.mendarat) {
       this.vy += RASA.gravitasiKata * dt
       this.grup.position.y += this.vy * dt
       if (this.grup.position.y <= 0) {

@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 const BARIS = ['QWERTYUIOP', 'ASDFGHJKL', '↑ZXCVBNM,.←']
 const JEDA = 0.86
 
-interface Tombol { grup: THREE.Group; bahan: THREE.MeshStandardMaterial; panas: number; tekan: number }
+interface Tombol { grup: THREE.Group; bahan: THREE.MeshStandardMaterial; panas: number; tekan: number; rusak: number }
 
 function label(teks: string, lebar = 1) {
   const c = document.createElement('canvas')
@@ -42,7 +42,7 @@ function geoTombol(l: number, p: number) {
 export class Keyboard {
   readonly badan = new THREE.Group()   // semua yang jadi hitam di frame dampak
   readonly tulisan = new THREE.Group() // label, tetap putih
-  private tombol = new Map<string, Tombol & { tanda: THREE.Object3D }>()
+  private tombol = new Map<string, Tombol & { tanda: THREE.Mesh }>()
   private spasi: ReturnType<typeof label>
   private petunjuk = ''
 
@@ -59,7 +59,7 @@ export class Keyboard {
         const l = label(ch)
         l.mesh.position.set(grup.position.x, 0.178, grup.position.z)
         this.badan.add(grup); this.tulisan.add(l.mesh)
-        this.tombol.set(ch, { grup, bahan, panas: 0, tekan: 0, tanda: l.mesh })
+        this.tombol.set(ch, { grup, bahan, panas: 0, tekan: 0, rusak: 0, tanda: l.mesh })
       })
     })
     const gelap = new THREE.MeshStandardMaterial({ color: 0x2c2a2b, roughness: 0.6 })
@@ -84,6 +84,30 @@ export class Keyboard {
     if (benar) t.panas = 1
     this.spasi.tulis(ch)
   }
+  /** Beberapa tombol huruf acak jadi miring dan amblas. Hanya tampilan, tetap bisa dipakai. */
+  rusakkan(n: number): string[] {
+    const utuh = [...this.tombol].filter(([ch, t]) => /[A-Z]/.test(ch) && !t.rusak).map(a => a[0])
+    const kena = utuh.sort(() => Math.random() - 0.5).slice(0, n)
+    for (const ch of kena) {
+      const t = this.tombol.get(ch)!
+      t.rusak = 1
+      t.bahan.color.set(0x120f10)
+      const miring = (Math.random() < 0.5 ? -1 : 1) * (0.16 + Math.random() * 0.12)
+      t.grup.rotation.set(0.1, Math.random() * 0.4 - 0.2, miring)
+      t.tanda.rotation.set(-Math.PI / 2, miring, 0)
+      ;(t.tanda.material as THREE.MeshBasicMaterial).opacity = 0.45
+    }
+    return kena
+  }
+  perbaiki() {
+    for (const t of this.tombol.values()) if (t.rusak) {
+      t.rusak = 0
+      t.bahan.color.set(0x232122)
+      t.grup.rotation.set(0, 0, 0)
+      t.tanda.rotation.set(-Math.PI / 2, 0, 0)
+      ;(t.tanda.material as THREE.MeshBasicMaterial).opacity = 1
+    }
+  }
   tunjuk(ch: string) { this.petunjuk = ch }
 
   perbarui(dt: number) {
@@ -91,8 +115,8 @@ export class Keyboard {
       t.panas *= Math.exp(-3.2 * dt)
       t.tekan *= Math.exp(-13 * dt)
       t.bahan.emissiveIntensity = Math.max(t.panas, ch === this.petunjuk ? 0.3 : 0)
-      t.grup.position.y = -t.tekan * 0.15
-      t.tanda.position.y = 0.178 - t.tekan * 0.15
+      t.grup.position.y = -t.tekan * 0.15 - t.rusak * 0.07
+      t.tanda.position.y = 0.178 - t.tekan * 0.15 - t.rusak * 0.05
     }
   }
 }
