@@ -6,13 +6,13 @@ html, body { height: 100%; overflow: hidden; background: #e9e1d5; color: #171514
 #kata2 { font-size: 2vh; opacity: .6 }
 #kata1 { font-size: 3.2vh }
 #setelan { position: absolute; top: 9.5vh; right: 3vh; display: flex; align-items: center; gap: 2vh; font-size: 12px; pointer-events: auto; transition: color .25s }
-#suara { font: inherit; color: inherit; background: none; border: 0; padding: 8px 0; cursor: pointer }
+#suara, #penuh { font: inherit; color: inherit; background: none; border: 0; padding: 8px 0; cursor: pointer }
 #label-volume { display: none; align-items: center; gap: 1vh }
 #volume { width: 110px; accent-color: #d94400; cursor: pointer }
 body:is(.menu, .hasil, .jeda) #label-volume { display: flex }
 body:is(.menu, .hasil) #setelan { top: 2vh }
-#suara:hover { color: #c93a00 }
-#suara:focus-visible { outline: 2px solid #c93a00 }
+:is(#suara, #penuh):hover { color: #c93a00 }
+:is(#suara, #penuh):focus-visible { outline: 2px solid #c93a00 }
 #petunjuk { position: absolute; top: 15vh; left: 50%; translate: -50% 0; font-size: 2.2vh; color: #b83500; transition: opacity .3s }
 #petunjuk.hilang { opacity: 0 }
 #baca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
@@ -30,7 +30,7 @@ body:is(.menu, .hasil) #setelan { top: 2vh }
 #combo.naik { animation: naik .14s ease-out }
 @keyframes naik { from { transform: scale(1.5) } }
 body.gelap :is(#antrean, #kiri, #kanan, #setelan), body.dampak :is(#antrean, #kiri, #kanan, #setelan) { color: #fff; border-color: #fff6 }
-body.gelap #suara:hover { color: #ffb08a }
+body.gelap :is(#suara, #penuh):hover { color: #ffb08a }
 body.dampak #kemajuan i.isi { background: #fff; border-color: #fff }
 .poin { position: absolute; font-size: 3.6vh; color: #ff5a14; -webkit-text-stroke: .7vh #171514; paint-order: stroke fill; animation: poin .6s ease-out forwards }
 .poin.besar { font-size: 5.2vh; animation-duration: .9s }

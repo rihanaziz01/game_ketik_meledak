@@ -304,6 +304,7 @@ addEventListener('keydown', e => {
   // Enter pada tombol yang sedang terpilih dibiarkan jadi klik biasa.
   const aksi = AKSI[keadaan]?.[e.key]
   if (aksi && !(e.key === 'Enter' && diTombol)) { e.preventDefault(); aksi(); return }
+  if ((keadaan === 'menu' || keadaan === 'jeda') && e.key.toLowerCase() === 'f') { void gantiLayar(); return }
   if (keadaan === 'menu') {
     const kartu = [...el('daftar').children] as HTMLButtonElement[]
     if (/^[1-9]$/.test(e.key)) kartu[Number(e.key) - 1]?.click()
@@ -325,6 +326,28 @@ klik('hasil-menu', bukaMenu)
 klik('teruskan', teruskan)
 klik('jeda-ulang', () => mulai(indeks))
 klik('jeda-menu', bukaMenu)
+
+// ---------- Layar penuh ----------
+type KunciTombol = { lock?: (k: string[]) => Promise<void>; unlock?: () => void }
+const kunciTombol = (navigator as Navigator & { keyboard?: KunciTombol }).keyboard
+async function gantiLayar() {
+  try {
+    if (document.fullscreenElement) { await document.exitFullscreen(); return }
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    // Chrome/Edge: Esc tetap jadi tombol jeda; tahan Esc untuk keluar layar penuh.
+    await kunciTombol?.lock?.(['Escape'])
+  } catch { /* ditolak browser: tetap main di jendela biasa */ }
+}
+if (!document.fullscreenEnabled) el('penuh').hidden = true
+klik('penuh', () => { el('penuh').blur(); void gantiLayar() })
+document.addEventListener('fullscreenchange', () => {
+  const penuh = !!document.fullscreenElement
+  el('penuh').textContent = penuh ? 'KELUAR LAYAR PENUH' : 'LAYAR PENUH'
+  if (!penuh) {
+    kunciTombol?.unlock?.()
+    jeda() // browser tanpa kunci tombol: Esc keluar layar penuh sekaligus menjeda
+  }
+})
 
 function tampilkanSuara() {
   const { nyala, volume } = setelanSuara()
