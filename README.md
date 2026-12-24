@@ -2,7 +2,7 @@
 
 Game mengetik 3D berbahasa Indonesia. Ketik kata di layar, dan setiap huruf yang benar meretakkannya sampai seluruh kata meledak.
 
-**Main sekarang: https://ketik-meledak.vercel.app** (laptop dan HP)
+Bisa dimainkan di laptop dan HP. Belum ada versi online, jadi [jalankan sendiri](#menjalankan-sendiri) dulu.
 
 ![Combo 50 di level Pemanasan](docs/combo.jpg)
 
@@ -40,8 +40,6 @@ npm run dev      # buka http://localhost:5173
 npm run hp       # sama, tapi bisa dibuka dari HP di Wi-Fi yang sama
 npm run build    # hasil siap unggah di folder dist
 ```
-
-Setiap push ke branch `main` otomatis memperbarui situsnya lewat Vercel.
 
 ## Mengubah permainan
 
