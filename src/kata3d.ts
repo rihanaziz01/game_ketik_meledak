@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { ambilHuruf, bahanPecah, bahanPutih, bahanUtuh, type PolaPecahan } from './huruf'
+import { ambilHuruf, bahanPecah, bahanPetir, bahanPutih, bahanUtuh, type PolaPecahan } from './huruf'
 import { RASA } from './setelan'
 
 const LEBAR_MAKS = 8.6
@@ -24,7 +24,7 @@ export class Kata3D {
   /** Mode Bertahan: 0 = baru muncul di kejauhan, 1 = menghantam keyboard. Negatif = masih diam. */
   dekat = 0
 
-  constructor(readonly teks: string, tinggiAwal: number, private lamaLuncur = 0) {
+  constructor(readonly teks: string, tinggiAwal: number, private lamaLuncur = 0, readonly petir = false) {
     const pola = [...teks].map(ambilHuruf)
     const total = pola.reduce((t, p) => t + p.lebar, 0) + JARAK * (teks.length - 1)
     this.skala = Math.min(1, LEBAR_MAKS / total)
@@ -36,13 +36,15 @@ export class Kata3D {
       const grup = new THREE.Group()
       grup.position.x = x + p.lebar / 2
       x += p.lebar + JARAK
-      const utuh = new THREE.Mesh(p.utuh, bahanUtuh)
+      const utuh = new THREE.Mesh(p.utuh, petir ? bahanPetir : bahanUtuh)
       utuh.castShadow = utuh.receiveShadow = true
       grup.add(utuh)
       this.grup.add(grup)
       this.huruf.push({ grup, utuh, pola: p.pecahan, pecahan: [], kilat: 0, sentak: 0, miring: 0 })
     }
   }
+
+  private get bahanRetak() { return this.petir ? bahanPetir : bahanPecah }
 
   private letakkan() {
     const k = THREE.MathUtils.clamp(this.dekat, 0, 1)
@@ -94,7 +96,7 @@ export class Kata3D {
     const p = mesh.getWorldPosition(new THREE.Vector3()), q = mesh.getWorldQuaternion(new THREE.Quaternion())
     h.grup.remove(mesh)
     mesh.position.copy(p); mesh.quaternion.copy(q); mesh.scale.setScalar(skala)
-    mesh.material = bahanPecah
+    mesh.material = this.bahanRetak
     return { mesh, v, putar: new THREE.Vector3(acak(-9, 9), acak(-9, 9), acak(-9, 9)), umur: 0, skala, lantai: acak(0.1, 0.2) }
   }
 
@@ -119,7 +121,7 @@ export class Kata3D {
     this.grup.scale.set(this.skala * (1 + g * 0.35), this.skala * (1 - g), this.skala)
     for (const h of this.huruf) {
       if (!h.pecahan.length) continue
-      if (h.kilat > 0 && (h.kilat -= dt) <= 0) h.pecahan.forEach(m => { m.material = bahanPecah })
+      if (h.kilat > 0 && (h.kilat -= dt) <= 0) h.pecahan.forEach(m => { m.material = this.bahanRetak })
       h.sentak *= Math.exp(-11 * dt)
       h.grup.scale.setScalar(1 + h.sentak * 0.16)
       h.grup.position.z = -h.sentak * 0.35

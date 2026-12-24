@@ -18,6 +18,7 @@ const potong = (pc as unknown as { default?: typeof pc }).default ?? pc
 
 export const bahanUtuh = new THREE.MeshStandardMaterial({ color: 0x4b4846, roughness: 0.72 })
 export const bahanPecah = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })
+export const bahanPetir = new THREE.MeshStandardMaterial({ color: 0x0fd2f0, emissive: 0x06a4d8, emissiveIntensity: 0.6, roughness: 0.45 })
 export const bahanPutih = new THREE.MeshBasicMaterial({ color: 0xffffff })
 
 const ABU = new THREE.Color(0x3b3837), MERAH = new THREE.Color(0x8e1116)

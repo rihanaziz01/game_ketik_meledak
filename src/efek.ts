@@ -4,7 +4,38 @@ import { RASA, WARNA } from './setelan'
 
 const acak = (a: number, b: number) => a + Math.random() * (b - a)
 const datar = (warna: number) => new THREE.MeshBasicMaterial({ color: warna, side: THREE.DoubleSide })
-const HITAM = datar(WARNA.hitam), ORANYE = datar(WARNA.oranye), PUTIH = datar(WARNA.putih)
+const HITAM = datar(WARNA.hitam), ORANYE = datar(WARNA.oranye), PUTIH = datar(WARNA.putih), BIRU = datar(WARNA.biru)
+// Petir selalu tergambar di atas huruf, berlapis: tepi biru tua, badan cyan, inti putih.
+const LAPIS_PETIR = ([[WARNA.biruTua, 2.1], [WARNA.biru, 1.35], [WARNA.putih, 0.55]] as const).map(([warna, tebal]) => ({
+  tebal, bahan: new THREE.MeshBasicMaterial({ color: warna, side: THREE.DoubleSide, depthTest: false, transparent: true }),
+}))
+
+/** Pita patah-patah yang meruncing di ujung, menghadap kamera. */
+function pita(titik: THREE.Vector3[], tebal: number) {
+  const pos: number[] = [], indeks: number[] = [], n = titik.length
+  titik.forEach((p, i) => {
+    const a = titik[Math.max(0, i - 1)], b = titik[Math.min(n - 1, i + 1)]
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1
+    const l = tebal * (i === n - 1 ? 0.12 : 1 - 0.5 * (i / n))
+    pos.push(p.x - dy / d * l, p.y + dx / d * l, p.z, p.x + dy / d * l, p.y - dx / d * l, p.z)
+    if (i) indeks.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2)
+  })
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setIndex(indeks)
+  return g
+}
+function jalurPetir(dari: THREE.Vector3, ke: THREE.Vector3, ruas: number, belok: number) {
+  const arah = ke.clone().sub(dari), d = Math.hypot(arah.x, arah.y) || 1
+  return Array.from({ length: ruas + 1 }, (_, i) => {
+    const p = dari.clone().addScaledVector(arah, i / ruas)
+    if (i && i < ruas) {
+      const g = (i % 2 ? 1 : -1) * acak(0.25, 1) * belok
+      p.x -= arah.y / d * g; p.y += arah.x / d * g
+    }
+    return p
+  })
+}
 
 const KONFETI = [WARNA.oranye, WARNA.putih, 0xc65bff, WARNA.oranye, 0xffc12e].map(datar)
 
@@ -26,13 +57,14 @@ const bahanAsap = new THREE.MeshToonMaterial({ color: 0xffffff, emissive: 0x7770
 const GARIS_ASAP = new THREE.MeshBasicMaterial({ color: WARNA.hitam, side: THREE.BackSide })
 
 /** Efek sekali pakai: benda + fungsi yang menerima kemajuan 0..1. */
-interface Efek { benda: THREE.Object3D; umur: number; lama: number; jalan: (k: number, dt: number) => void }
+interface Efek { benda: THREE.Object3D; umur: number; lama: number; jalan: (k: number, dt: number) => void; buang?: () => void }
 
 export class PanggungEfek {
   readonly grup = new THREE.Group()
   readonly serpihan = new THREE.Group()
   readonly garis = new THREE.Group()
   gravitasi = RASA.gravitasi
+  private aksen: THREE.Material = ORANYE
   private efek: Efek[] = []
   private serpih: Serpih[] = []
 
@@ -49,9 +81,9 @@ export class PanggungEfek {
     this.garis.position.set(0, 1.4, -2)
   }
 
-  private tambah(benda: THREE.Object3D, lama: number, jalan: Efek['jalan']) {
+  private tambah(benda: THREE.Object3D, lama: number, jalan: Efek['jalan'], buang?: () => void) {
     this.grup.add(benda)
-    this.efek.push({ benda, umur: 0, lama, jalan })
+    this.efek.push({ benda, umur: 0, lama, jalan, buang })
     jalan(0, 0)
   }
 
@@ -68,7 +100,7 @@ export class PanggungEfek {
   ledakan(p: THREE.Vector3, skala: number) {
     const g = new THREE.Group()
     const geo = BINTANG[Math.floor(Math.random() * BINTANG.length)]
-    ;[[HITAM, 1.1], [ORANYE, 1], [PUTIH, 0.66]].forEach(([b, s], i) => {
+    ;[[HITAM, 1.1], [this.aksen, 1], [PUTIH, 0.66]].forEach(([b, s], i) => {
       const m = new THREE.Mesh(geo, b as THREE.Material)
       m.scale.setScalar(s as number); m.position.z = i * 0.02
       g.add(m)
@@ -78,20 +110,47 @@ export class PanggungEfek {
     this.tambah(g, 0.17, k => g.scale.setScalar(skala * (k < 0.3 ? 0.55 + k * 2 : 1.15 * (1 - ((k - 0.3) / 0.7) ** 3) + 0.001)))
     for (let i = 0; i < 9; i++) {
       const a = acak(0.1, Math.PI - 0.1), v = new THREE.Vector3(Math.cos(a), Math.sin(a), acak(-0.1, 0.4)).multiplyScalar(acak(7, 14))
-      const m = new THREE.Mesh(JARUM, i % 3 ? ORANYE : PUTIH)
+      const m = new THREE.Mesh(JARUM, i % 3 ? this.aksen : PUTIH)
       m.position.copy(p); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize())
       this.tambah(m, acak(0.18, 0.34), (k, dt) => { m.position.addScaledVector(v, dt); m.scale.set(0.07 * (1 - k), 0.55 * (1 - k), 0.07 * (1 - k)) })
     }
   }
 
   cincin(p: THREE.Vector3, jari: number, lama = 0.32, pipih = 1) {
-    const m = new THREE.Mesh(CINCIN, ORANYE)
+    const m = new THREE.Mesh(CINCIN, this.aksen)
     m.rotation.x = -Math.PI / 2
     m.position.copy(p)
     this.tambah(m, lama, k => {
       const r = jari * (0.25 + 0.75 * (1 - (1 - k) ** 3))
       m.scale.set(r, r * pipih, 1) // dipipihkan supaya tidak menembus keyboard
     })
+  }
+
+  /** Warna untuk efek-efek berikutnya: biru untuk kata petir, oranye untuk lainnya. */
+  pakaiPetir(ya: boolean) { this.aksen = ya ? BIRU : ORANYE }
+
+  sambaran(dari: THREE.Vector3, ke: THREE.Vector3, tebal: number, lama = 0.15, cabang = 2) {
+    const geo: THREE.BufferGeometry[] = [], g = new THREE.Group(), panjang = dari.distanceTo(ke)
+    // Dua bentuk bergantian, supaya petirnya berkedip.
+    const bentuk = [0, 1].map(() => {
+      const b = new THREE.Group(), ruas = Math.max(4, Math.min(12, Math.round(panjang * 1.6)))
+      const utama = jalurPetir(dari, ke, ruas, Math.min(0.55, panjang * 0.11))
+      const jalur: [THREE.Vector3[], number][] = [[utama, tebal]]
+      for (let c = 0; c < cabang; c++) {
+        const p = utama[1 + Math.floor(Math.random() * (ruas - 1))], l = panjang * acak(0.12, 0.26)
+        const ujung = p.clone().add(new THREE.Vector3(acak(-1, 1), Math.sign(ke.y - dari.y) * acak(0.2, 1), 0).normalize().multiplyScalar(l))
+        jalur.push([jalurPetir(p, ujung, 4, l * 0.16), tebal * 0.55])
+      }
+      LAPIS_PETIR.forEach((lapis, i) => jalur.forEach(([t, w]) => {
+        const q = pita(t, w * lapis.tebal), m = new THREE.Mesh(q, lapis.bahan)
+        m.renderOrder = 10 + i
+        m.frustumCulled = false
+        geo.push(q); b.add(m)
+      }))
+      g.add(b)
+      return b
+    })
+    this.tambah(g, lama, k => { bentuk[0].visible = k < 0.45; bentuk[1].visible = k >= 0.55 }, () => geo.forEach(q => q.dispose()))
   }
 
   konfeti(jumlah: number) {
@@ -114,7 +173,7 @@ export class PanggungEfek {
   percikTombol(p: THREE.Vector3) {
     this.cincin(p.clone().setY(p.y + 0.06), 1, 0.24)
     for (let i = 0; i < 6; i++) {
-      const v = new THREE.Vector3(acak(-4, 4), acak(2, 5), acak(-2, 2)), m = new THREE.Mesh(KOTAK, ORANYE)
+      const v = new THREE.Vector3(acak(-4, 4), acak(2, 5), acak(-2, 2)), m = new THREE.Mesh(KOTAK, this.aksen)
       const s = acak(0.07, 0.15)
       m.position.copy(p); m.rotation.z = acak(0, 3)
       this.tambah(m, acak(0.25, 0.45), (k, dt) => { v.y -= 14 * dt; m.position.addScaledVector(v, dt); m.rotation.z += 8 * dt; m.scale.setScalar(s * (1 - k)) })
@@ -133,9 +192,9 @@ export class PanggungEfek {
   }
 
   peluru(dari: THREE.Vector3, ke: THREE.Vector3, geo: THREE.BufferGeometry, tiba: () => void) {
-    const g = new THREE.Group(), h = new THREE.Mesh(geo, ORANYE)
+    const g = new THREE.Group(), h = new THREE.Mesh(geo, this.aksen)
     h.scale.setScalar(0.34); h.position.y = -0.4
-    const arah = ke.clone().sub(dari), ekor = new THREE.Mesh(JARUM, ORANYE)
+    const arah = ke.clone().sub(dari), ekor = new THREE.Mesh(JARUM, this.aksen)
     ekor.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), arah.clone().normalize())
     ekor.scale.set(0.35, 1.5, 0.35); ekor.position.copy(arah.clone().normalize().multiplyScalar(-0.8))
     g.add(h, ekor)
@@ -154,7 +213,7 @@ export class PanggungEfek {
       const k = Math.min(1, e.umur / e.lama)
       e.jalan(k, dt)
       if (k < 1) this.efek.push(e)
-      else this.grup.remove(e.benda)
+      else { this.grup.remove(e.benda); e.buang?.() }
     }
     const putaran = new THREE.Quaternion(), sumbu = new THREE.Vector3()
     this.serpih = this.serpih.filter(s => {

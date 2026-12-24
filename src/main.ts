@@ -10,7 +10,8 @@ import { bacaRekor, Catatan, simpanRekor, type Rekor } from './nilai'
 import { BERTAHAN, lamaKata, PUNCAK, RASA, WARNA } from './setelan'
 import { Suasana } from './suasana'
 import {
-  aturVolume, bunyiBahaya, bunyiCombo, bunyiHancur, bunyiHasil, bunyiHuruf, bunyiJebol, bunyiMendarat, bunyiPilih, bunyiSalah,
+  aturVolume, bunyiBahaya, bunyiCombo, bunyiHancur, bunyiHasil, bunyiGuntur, bunyiHuruf, bunyiJebol,
+  bunyiMendarat, bunyiPilih, bunyiSalah, bunyiSetrum,
   gantiSuara, setelanSuara, siapkanSuara,
 } from './suara'
 
@@ -42,7 +43,7 @@ const langit = new THREE.HemisphereLight(0xfff8ee, 0x8a7f78, 1.5)
 scene.add(matahari, langit)
 const suasana = new Suasana(matahari, langit)
 const LATAR = suasana.latar
-const DAMPAK_KATA = new THREE.Color(WARNA.oranye), DAMPAK_JEBOL = new THREE.Color(0xb80d0d)
+const DAMPAK_KATA = new THREE.Color(WARNA.oranye), DAMPAK_JEBOL = new THREE.Color(0xb80d0d), DAMPAK_PETIR = new THREE.Color(0x0595e6)
 let warnaDampak = DAMPAK_KATA
 scene.background = LATAR
 
@@ -71,6 +72,9 @@ const MODE_BERTAHAN = -1
 let indeks = 0            // level yang sedang dimainkan, atau MODE_BERTAHAN
 let nyawa = 0
 let hancur = 0            // kata yang berhasil dihancurkan di Mode Bertahan
+const nomorPetir = new Set<number>()
+let setrum = 0            // sisa detik efek lambat dari kata petir
+let percik = 0            // waktu ke percikan berikutnya di kata petir
 let detak = 0             // waktu ke bunyi peringatan berikutnya
 let daftar: string[] = []
 let nomor = 0
@@ -87,6 +91,8 @@ el('kemajuan').append(...Array.from({ length: JUMLAH_KATA }, () => document.crea
 function perbaruiHud() {
   el('kata1').textContent = daftar[nomor + 1] ?? ''
   el('kata2').textContent = daftar[nomor + 2] ?? ''
+  el('kata1').classList.toggle('petir', nomorPetir.has(nomor + 1))
+  el('kata2').classList.toggle('petir', nomorPetir.has(nomor + 2))
   const bertahan = indeks === MODE_BERTAHAN
   el('hitung').textContent = bertahan ? `${hancur} KATA` : `${nomor}/${JUMLAH_KATA}`
   if (bertahan) {
@@ -132,7 +138,8 @@ function kosongkan() {
   kata = null
   beku = lambat = sisaTutup = 0
   daftar = []
-  hancur = detak = 0
+  hancur = detak = setrum = percik = 0
+  nomorPetir.clear()
   warnaDampak = DAMPAK_KATA
   papan.perbaiki()
   nomor = posisi = 0
@@ -143,7 +150,13 @@ function kosongkan() {
 function buatKata(tunda = 0) {
   if (indeks !== MODE_BERTAHAN) return new Kata3D(daftar[nomor], nomor ? 5 : 6)
   while (daftar.length < nomor + 3) daftar.push(kataBertahan(daftar.length, daftar))
-  const teks = daftar[nomor], k = new Kata3D(teks, 0, lamaKata(teks.length, nomor))
+  // Jadwalkan kata petir berikutnya cukup jauh di depan, supaya antrean bisa menandainya.
+  const terjauh = Math.max(-1, ...nomorPetir)
+  if (terjauh < nomor + 2) {
+    const [a, b] = terjauh < 0 ? BERTAHAN.petirPertama.map(n => n - 1) : BERTAHAN.petirJarak.map(n => terjauh + n)
+    nomorPetir.add(a + Math.floor(Math.random() * (b - a + 1)))
+  }
+  const teks = daftar[nomor], k = new Kata3D(teks, 0, lamaKata(teks.length, nomor), nomorPetir.has(nomor))
   k.tunda(tunda)
   return k
 }
@@ -167,6 +180,7 @@ function mulai(i: number) {
 /** Mode Bertahan: kata sampai ke keyboard sebelum selesai diketik. */
 function jebol(k: Kata3D) {
   const p = new THREE.Vector3(0, 0.6, 1)
+  efek.pakaiPetir(false)
   efek.usirSerpihLama()
   efek.tambahSerpih(k.ledakkan())
   grupKata.remove(k.grup)
@@ -278,12 +292,12 @@ function tampilkanHasil() {
 
 const SERU = ['KRAK!', 'DUAR!', 'BRAK!', 'BUM!', 'REMUK!']
 let sisi = 1
-function teriak(teks = SERU[Math.floor(Math.random() * SERU.length)]) {
+function teriak(teks = SERU[Math.floor(Math.random() * SERU.length)], biru = false) {
   const d = document.createElement('div')
-  d.className = 'seru'
+  d.className = biru ? 'seru biru' : 'seru'
   d.textContent = teks
   sisi *= -1
-  d.style.left = `${50 + sisi * acak(34, 38)}%`
+  d.style.left = `${50 + sisi * (biru ? 36 : acak(34, 38))}%`
   d.style.top = `${acak(36, 48)}%`
   d.style.setProperty('--r', `${acak(-14, 8)}deg`)
   d.addEventListener('animationend', () => d.remove())
@@ -293,6 +307,7 @@ function teriak(teks = SERU[Math.floor(Math.random() * SERU.length)]) {
 function hantam(k: Kata3D, i: number, n: number) {
   if (!k.grup.parent) return // kata sudah lebih dulu jebol
   const p = k.posisiHuruf(i)
+  efek.pakaiPetir(k.petir)
   poin(p.clone().setY(p.y + 1.2 * k.skala), n)
   efek.tambahSerpih(k.retakkan(i))
   efek.ledakan(p, k.skala)
@@ -316,8 +331,16 @@ function hancurkan(k: Kata3D, pengganti: Kata3D | null, n: number, bonus: number
   efek.cincin(new THREE.Vector3(0, 0.04, 0.2), 7, 0.55, 0.22)
   efek.cincin(new THREE.Vector3(0, 0.04, 0.2), 4.5, 0.45, 0.3)
   bunyiHancur()
-  warnaDampak = DAMPAK_KATA
-  teriak()
+  if (k.petir) {
+    for (const i of [0, Math.floor(k.teks.length / 2), k.teks.length - 1]) {
+      const p = k.posisiHuruf(i)
+      efek.sambaran(new THREE.Vector3(p.x * 1.3 + acak(-2, 2), p.y + 9, p.z), p, 0.13, 0.3, 4)
+    }
+    setrum = BERTAHAN.petirLama
+    bunyiGuntur()
+  }
+  warnaDampak = k.petir ? DAMPAK_PETIR : DAMPAK_KATA
+  teriak(k.petir ? 'KESETRUM!' : undefined, k.petir)
   trauma = RASA.guncangKata
   if (!kurangiGerak.matches) beku = RASA.jedaDampak
   lambat = RASA.lamaLambat
@@ -352,6 +375,8 @@ function ketik(ch: string) {
   const k = kata, i = posisi++, dari = papan.posisi(ch), n = catatan.ketikBenar(), r = ronde
   if (indeks === MODE_BERTAHAN) k.dorong(BERTAHAN.dorong)
   bunyiHuruf(i)
+  if (k.petir) bunyiSetrum()
+  efek.pakaiPetir(k.petir)
   rayakan(catatan.combo)
   efek.percikTombol(dari)
   let tiba = () => hantam(k, i, n)
@@ -365,7 +390,11 @@ function ketik(ch: string) {
     else catatan.selesai = performance.now()
     tiba = () => hancurkan(k, baru, n, bonus)
   }
-  efek.peluru(dari, k.posisiHuruf(i).add(new THREE.Vector3(0, 0, 0.5)), ambilHuruf(ch).utuh, () => { if (r === ronde) tiba() })
+  efek.peluru(dari, k.posisiHuruf(i).add(new THREE.Vector3(0, 0, 0.5)), ambilHuruf(ch).utuh, () => {
+    if (r !== ronde) return
+    if (k.petir && k.grup.parent) efek.sambaran(dari, k.posisiHuruf(i), 0.075)
+    tiba()
+  })
   perbaruiHud()
 }
 
@@ -483,7 +512,15 @@ function langkah(nyata: number) {
     efek.perbarui(dt)
     // Hanya kata yang sudah masuk panggung yang jatuh.
     const k = kata
-    if (k?.grup.parent && k.perbarui(dt)) {
+    if (setrum > 0) setrum = Math.max(0, setrum - dt)
+    if (k?.petir && k.grup.parent && (percik -= dt) <= 0) {
+      percik = acak(0.05, 0.13)
+      const titik = () => k.posisiHuruf(Math.floor(Math.random() * k.teks.length)).add(new THREE.Vector3(acak(-0.6, 0.6), acak(-1, 1.1), 0.45).multiplyScalar(k.skala))
+      const a = titik(), b = titik()
+      if (a.distanceTo(b) > 2) b.lerpVectors(a, b, 2 / a.distanceTo(b))
+      efek.sambaran(a, b, 0.03, 0.09, 1)
+    }
+    if (k?.grup.parent && k.perbarui(setrum > 0 ? dt * BERTAHAN.petirLaju : dt)) {
       if (indeks === MODE_BERTAHAN) { jebol(k); return }
       bunyiMendarat()
       trauma = Math.min(1, trauma + 0.3)
@@ -492,6 +529,7 @@ function langkah(nyata: number) {
     }
   }
   const bahaya = indeks === MODE_BERTAHAN && keadaan === 'main' && kata ? Math.max(0, (kata.dekat - 0.6) / 0.4) : 0
+  el('listrik').style.opacity = (setrum > 0 && keadaan === 'main' ? 0.15 + 0.6 * setrum / BERTAHAN.petirLama : 0).toFixed(2)
   el('bahaya').style.opacity = (bahaya * 0.75).toFixed(2)
   if (bahaya > 0 && (detak -= nyata) <= 0) { bunyiBahaya(); detak = 0.34 - bahaya * 0.16 }
   trauma = Math.max(0, trauma - nyata * 2.4)
@@ -507,7 +545,9 @@ for (const ch of new Set(LEVEL.flatMap(l => l.kata).join(''))) ambilHuruf(ch)
 
 // Susun semua shader sekarang, bukan saat pukulan pertama.
 {
-  const jauh = new THREE.Vector3(0, -30, 0), contoh = new Kata3D('API', -30)
+  const jauh = new THREE.Vector3(0, -30, 0), contoh = new Kata3D('API', -30), contohPetir = new Kata3D('API', -30, 0, true)
+  efek.sambaran(jauh, jauh.clone().setX(3), 0.1)
+  efek.tambahSerpih(contohPetir.retakkan(0))
   efek.ledakan(jauh, 1)
   efek.asap(jauh, 0.3)
   efek.tambahSerpih(contoh.retakkan(0))
@@ -534,7 +574,7 @@ if (import.meta.env.DEV) {
   Object.assign(window, { uji: {
     manual() { otomatis = false },
     maju(d: number) { for (let t = 0; t < d - 1e-6; t += 1 / 120) langkah(1 / 120); gambar() },
-    get keadaan() { return { nyawa, hancur, dekat: kata?.dekat ?? null, keadaan, skor: catatan.skor, combo: catatan.combo, kata: kata?.teks ?? '', posisi, nomor, serpih: efek.serpihan.children.length, efek: efek.grup.children.length } },
+    get keadaan() { return { nyawa, hancur, petir: !!kata?.petir, setrum, dekat: kata?.dekat ?? null, keadaan, skor: catatan.skor, combo: catatan.combo, kata: kata?.teks ?? '', posisi, nomor, serpih: efek.serpihan.children.length, efek: efek.grup.children.length } },
     info: renderer.info,
   } })
 }

@@ -29,6 +29,11 @@ body.dampak #nyawa { color: #fff }
 #nyawa, body.bertahan #kemajuan, body.bertahan #nomor-level { display: none }
 body.bertahan #nyawa { display: block }
 body.bertahan #petunjuk { top: 50vh }
+#listrik { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 20vh 5vh #00b4f5 }
+#antrean .petir { color: #0072bd; opacity: 1 }
+body.gelap #antrean .petir { color: #48dcff }
+body.dampak #antrean .petir { color: #fff }
+.seru.biru { font-size: 5.6vh; -webkit-text-stroke-width: .9vh; color: #48e0ff; -webkit-text-stroke-color: #06336e }
 #bahaya { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 22vh 4vh #e01208 }
 .level.lebar { grid-column: 1 / -1; background: #f04e0a; color: #171514 }
 .level.lebar i em { color: #fff }

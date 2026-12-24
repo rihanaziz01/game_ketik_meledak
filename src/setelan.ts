@@ -20,6 +20,10 @@ export const BERTAHAN = {
   dorong: 0.015,                                    // huruf benar mendorong kata mundur sedikit
   tombolRusak: 3,
   bintang: [10, 20, 35],                            // jumlah kata hancur
+  // Kata petir: menghancurkannya melambatkan kata-kata berikutnya.
+  petirPertama: [4, 5], petirJarak: [5, 7],         // urutan kata, dipilih acak di antaranya
+  petirLama: 5,                                     // detik
+  petirLaju: 0.5,                                   // 0.5 = setengah kecepatan
 }
 export function lamaKata(panjang: number, ke: number) {
   const b = BERTAHAN
@@ -27,4 +31,4 @@ export function lamaKata(panjang: number, ke: number) {
 }
 // Combo yang memicu perayaan besar.
 export const PUNCAK: [number, string][] = [[10, 'MEMBARA!'], [25, 'MENGGILA!'], [50, 'MELEDAK!'], [100, 'MUSTAHIL!']]
-export const WARNA = { oranye: 0xf04e0a, merah: 0xc81e1e, hitam: 0x141212, putih: 0xffffff }
+export const WARNA = { oranye: 0xf04e0a, merah: 0xc81e1e, biru: 0x18d2ff, biruTua: 0x06336e, hitam: 0x141212, putih: 0xffffff }

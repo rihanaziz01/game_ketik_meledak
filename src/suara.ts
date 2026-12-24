@@ -86,6 +86,17 @@ export function bunyiCombo(tingkat: number) {
   ;[0, 4, 7, 12].forEach((n, i) => nada('sawtooth', dasar * 2 ** (n / 12), dasar * 2 ** (n / 12), 0.22, 0.13, i * 0.045))
   desis('bandpass', 500, 6000, 0.35, 0.5)
 }
+export function bunyiSetrum() {
+  nada('sawtooth', 2100, 160, 0.09, 0.22)
+  nada('square', 1300, 90, 0.12, 0.12, 0.02)
+  desis('highpass', 5200, 2400, 0.1, 0.45)
+}
+export function bunyiGuntur() {
+  desis('highpass', 3000, 900, 0.12, 0.9)
+  desis('lowpass', 2600, 70, 0.95, 1.5, 0.03)
+  nada('sine', 75, 24, 0.95, 1.2, 0.03)
+  for (let i = 0; i < 4; i++) desis('lowpass', 420, 90, 0.22, 0.7, 0.25 + i * 0.17 + Math.random() * 0.08)
+}
 export function bunyiBahaya() { nada('sine', 95, 55, 0.16, 0.9) }
 export function bunyiJebol() {
   nada('sawtooth', 220, 30, 0.7, 0.6)
